@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="None">
+        
+        
+        <link rel="shortcut icon" href="img/favicon.ico">
+        <title>My Docs</title>
+        <link href="css/bootstrap.min.css" rel="stylesheet">
+        <link href="css/fontawesome.min.css" rel="stylesheet">
+        <link href="css/brands.min.css" rel="stylesheet">
+        <link href="css/solid.min.css" rel="stylesheet">
+        <link href="css/v4-font-face.min.css" rel="stylesheet">
+        <link href="css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body class="homepage">
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href=".">My Docs</a>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#foodie-project-deployment-testing-optimization" class="nav-link">Foodie Project: Deployment, Testing &amp; Optimization</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#deployment" class="nav-link">Deployment</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#cicd-pipeline" class="nav-link">CI/CD Pipeline</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#testing-strategy" class="nav-link">Testing Strategy</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#performance-optimization-tools" class="nav-link">Performance &amp; Optimization Tools</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="foodie-project-deployment-testing-optimization">Foodie Project: Deployment, Testing &amp; Optimization</h1>
+<p>This guide provides a comprehensive overview of the tools and processes used for deployment, testing, and performance optimization in the Foodie project.</p>
+<hr />
+<h2 id="deployment">Deployment</h2>
+<h3 id="docker-containerization">Docker &amp; Containerization</h3>
+<ul>
+<li><strong>Builder Stage</strong>: Uses <code>uv</code> for fast dependency resolution and compiles only what is necessary.</li>
+<li><strong>Runtime Stage</strong>: A lean Python-slim image that only contains the virtual environment and application code.</li>
+<li><strong>Orchestration</strong>: Managed via <code>docker-compose.prod.yml</code> for production.</li>
+</ul>
+<h3 id="production-stack">Production Stack</h3>
+<ul>
+<li><strong>Nginx</strong>: Acts as a reverse proxy, handles SSL termination, and serves static files.</li>
+<li><strong>Gunicorn</strong>: A production-grade WSGI HTTP Server.</li>
+<li><strong>PostgreSQL</strong>: The primary relational database.</li>
+<li><strong>Redis</strong>: Used as a message broker for Celery and for caching.</li>
+<li><strong>Certbot</strong>: Automatically provisions and renews SSL certificates from Let's Encrypt.</li>
+</ul>
+<hr />
+<h2 id="cicd-pipeline">CI/CD Pipeline</h2>
+<p>The project utilizes <strong>GitHub Actions</strong> for an automated pipeline that ensures code quality before every deployment.</p>
+<ol>
+<li><strong>Testing Phase</strong>: Runs the full <code>pytest</code> suite against a fresh PostgreSQL and Redis instance on every push to the main branches.</li>
+<li><strong>Build Phase</strong>: If tests pass, a new Docker image is built and pushed to the <strong>GitHub Container Registry (GHCR)</strong>.</li>
+<li><strong>Deployment Phase</strong>: The pipeline SSHs into the <strong>EC2 Production Server</strong>, pulls the latest image, manages SSL certificates, and restarts the services with zero downtime.
+<br>
+<img alt="Pipeline Flow Diagram" src="images/pipeline_flow.png" /></li>
+</ol>
+<hr />
+<h2 id="testing-strategy">Testing Strategy</h2>
+<p>Tests are written using the <strong>pytest</strong> framework, maintaining an 80%+ code coverage threshold to ensure stability.</p>
+<h3 id="tools-used">Tools Used</h3>
+<ul>
+<li><strong>Pytest &amp; Pytest-Django</strong>: The primary testing framework.</li>
+<li><strong>Pytest-Cov</strong>: Automated coverage reporting integrated.</li>
+<li><strong>Factory-Boy</strong>: Used for creating object factories that simulate complex database relationships.</li>
+<li><strong>Faker</strong>: Generates thousands of unique, realistic data points for testing multitenancy and performance at scale.</li>
+</ul>
+<h4 id="coverage-analysis">Coverage Analysis</h4>
+<iframe src="images/htmlcov/index.html" style="width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 8px; margin-top: 15px;"></iframe>
+
+<hr />
+<h2 id="performance-optimization-tools">Performance &amp; Optimization Tools</h2>
+<h3 id="1-locust-load-testing">1. Locust (Load Testing)</h3>
+<p>Used to simulate high-concurrency traffic patterns.</p>
+<ul>
+<li><strong>Command</strong>: <code>locust</code></li>
+<li><strong>Usage</strong>: Run and visit <code>http://localhost:8089</code>. It helps verify that the API can handle 1000+ concurrent users.</li>
+</ul>
+<h4 id="performance-analysis-python-managepy-runserver">Performance Analysis: <code>python manage.py runserver</code></h4>
+<iframe src="images/locust_report_runserver.html" style="width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 8px; margin-top: 15px;"></iframe>
+
+<h4 id="performance-analysis-gunicorn-foodiewsgiapplication">Performance Analysis: <code>gunicorn foodie.wsgi:application</code></h4>
+<p>Performance report using Gunicorn (4 workers, 2 threads):</p>
+<iframe src="images/locust_report_gunicorn.html" style="width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 8px; margin-top: 15px;"></iframe>
+
+<h3 id="2-django-silk">2. Django Silk</h3>
+<p>A developer tool for deep inspection of database performance.</p>
+<ul>
+<li><strong>URL</strong>: <code>/silk/</code></li>
+<li><strong>Purpose</strong>: Identify and eliminate N+1 query problems in real-time.</li>
+</ul>
+<p><img alt="Silk SQL Profiler" src="images/silk.png" /></p>
+<h4 id="database-query-optimization">Database Query Optimization</h4>
+<p>Performance benchmarking was conducted using <strong>100,000+ temporary records</strong> to measure API response times in Postman. The results demonstrate the significant impact of utilizing Django's <code>.only()</code> optimization in conjunction with <code>select_related</code> and <code>prefetch_related</code>.</p>
+<p><img alt="with_only" src="images/with_only.png" />
+<img alt="without_only" src="images/without_only.png" /> </p>
+<h3 id="3-pyinstrument">3. Pyinstrument</h3>
+<p>A statistical profiler that records the entire call stack to find code bottlenecks.</p>
+<ul>
+<li><strong>Usage</strong>: Add <code>?profile</code> to any URL or check the <code>/profiles/</code> directory for saved reports.</li>
+<li>
+<p><strong>Output</strong>: Renders highly readable flame graphs.</p>
+</li>
+<li>
+<p><strong>Example</strong>: Profiling report for the <code>list cuisines</code> API:</p>
+</li>
+</ul>
+<iframe src="images/list_cuisines.html" style="width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 8px; margin-top: 15px;"></iframe>
+
+<h3 id="4-new-relic-application-monitoring">4. New Relic (Application Monitoring)</h3>
+<p>Integrated into the production environment for real-time error tracking and APM (Application Performance Monitoring).
+<br>
+<img alt="New Relic Dashboard" src="images/new_relic.png" /></p>
+<hr /></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = ".",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="js/base.js"></script>
+        <script src="search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
+
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-03-19 03:06:18.582340+00:00
+-->
